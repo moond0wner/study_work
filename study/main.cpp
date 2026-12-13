@@ -6,6 +6,11 @@
 #include "weapon_qualitiy.h"
 #include "game_state.h"
 #include "character_factory.h"
+#include "paladin.h"
+
+#include <SFML/Graphics.hpp>
+#include <imgui.h>
+#include <imgui-SFML.h>
 
 using namespace std;
 
@@ -24,9 +29,12 @@ void WaitEnter() {
 
 void PrintMenu() {
     cout << "\n\tМеню:\n";
-    cout << "1. Сюжет\n";
-    cout << "2. Характеристики\n";
-    cout << "3. Выход\n\n";
+    cout << "1. Создать героя\n";
+    cout << "2. Сюжет\n";
+    cout << "3. Характеристики\n";
+    cout << "4. Сохранить игру" << endl;
+    cout << "5. Загрузить игру" << endl;
+    cout << "6. Выход" << endl;
     cout << "Выберите действие: ";
 }
 
@@ -110,21 +118,122 @@ bool CreatePlayer(Player &player) {
 
 int main()
 {
+    // Player player;
+    // GameState state = GameState::MainMenu;
+
+    // int choicedClass = 0;
+    // const char* classes[] = {"Warrior", "Wizard", "Paladin"};
+    // const TypeCharacter characterValues[] = {
+    //     TypeCharacter::warrior, TypeCharacter::wizard, TypeCharacter::paladin
+    // };
+
+    // const int ARRAY_SIZE = sizeof(characterValues) / sizeof(characterValues[0]);
+
+    // sf::RenderWindow window(sf::VideoMode({ 1000,700 }), "Study work");
+    // window.setFramerateLimit(60);
+
+    // if (!ImGui::SFML::Init(window))
+    // {
+    //     return 1;
+    // }
+    // sf::Clock clock;
+
+
+    // while (window.isOpen() && state != GameState::Exit)
+    // {
+    //     while (const auto event = window.pollEvent())
+    //     {
+    //         ImGui::SFML::ProcessEvent(window, *event);
+    //         if (event->is<sf::Event::Closed>())
+    //         {
+    //             state = GameState::Exit;
+    //             break;
+    //         }
+    //     }
+    //     if (state == GameState::Exit)
+    //     {
+    //         break;
+    //     }
+    //     ImGui::SFML::Update(window, clock.restart());
+        
+    //     switch (state)
+    //     {
+    //         case GameState::MainMenu:
+    //         {
+    //             ImGui::Begin("Main Menu");
+    //             ImGui::Text("Select a button");
+    //             ImGui::Separator();
+    //             if (ImGui::Button("Create chatacter"))
+    //             {
+    //                 state = GameState::CharacterCreation;
+    //             }
+    //             if (ImGui::Button("Story"))
+    //             {
+    //                 state = GameState::Story;
+    //             }
+    //             if (ImGui::Button("Character info"))
+    //             {
+    //                 state = GameState::CharacterInfo;
+    //             }
+    //             if (ImGui::Button("Exit"))
+    //             {
+    //                 state = GameState::Exit;
+    //             }
+    //             ImGui::End();
+    //             break;
+    //         }
+    //         case GameState::CharacterCreation:
+    //         {
+    //             ImGui::Begin("Character creation");
+    //             ImGui::Combo("Class", &choicedClass, classes, ARRAY_SIZE);
+    //             ImGui::Text("Select your class:");
+    //             ImGui::Separator();
+
+    //             static char nameBuffer[128] = ""; 
+    //             ImGui::InputText("Name", nameBuffer, sizeof(nameBuffer));
+
+    //             if (ImGui::Button("Create"))
+    //             {
+    //                 if (strlen(nameBuffer) > 0) 
+    //                 {
+    //                     auto newHero = CreateCharacter(characterValues[choicedClass]);
+    //                     if (newHero)
+    //                     {   
+    //                         player.Create(std::move(newHero)); // нужно убирать консольный ввод 
+                        
+    //                         state = GameState::MainMenu; 
+    //                     }
+    //                 }
+    //             }
+
+    //             //возврат в основное меню - ДЗ
+    //             if (ImGui::Button("Back to Menu"))
+    //             {
+    //                 state = GameState::MainMenu;
+    //             }
+    //             ImGui::End();
+    //             break;
+    //         }
+    //     default:
+    //         break;
+    //     }
+        
+
+    //     window.clear(sf::Color(30, 30, 40));
+    //     ImGui::SFML::Render(window);
+    //     window.display();
+    // }
+    // ImGui::SFML::Shutdown();
+
+
     Player player;
-    GameState state = GameState{GameState::CharacterCreation};
+    GameState state = GameState{GameState::MainMenu};
 
     
     short choice = 0;
 
     while (state != GameState::Exit) {
         switch (state) {
-            case GameState::CharacterCreation:
-                if (!CreatePlayer(player)) {
-                    cout << "Попробуйте создать заново\n\n";
-                } else { 
-                    state = GameState::MainMenu;
-                }
-                break;
             case GameState::MainMenu:
                 PrintMenu();
                 
@@ -136,17 +245,45 @@ int main()
 
                 switch (choice) {
                     case 1:
-                        state = GameState::Story;
+                        state = GameState::CharacterCreation;
                         break;
                     case 2:
+                        state = GameState::Story;
+                        break;
+                    case 3:
                         state = GameState::CharacterInfo;
                         break;
-                    case 3: 
+                    case 4:
+                        {
+                            if (player.Save("save.txt"))
+                                cout << "Игра сохранена!" << endl;
+                            else
+                                cout << "Ошибка сохранения!" << endl;
+                            WaitEnter();
+                            break;
+                        }
+                    case 5:
+                        {
+                            if (player.Load("save.txt"))
+                                cout << "Игра загружена!" << endl;
+                            else
+                                cout << "Ошибка загрузки!" << endl;
+                            WaitEnter();
+                            break;
+                        }
+                    case 6: 
                         state = GameState::Exit;
                         break;
                     default:
                         cout << "Ошибка: неверный пункт меню! Введите 1, 2 или 3\n";
                         break;
+                }
+                break;
+             case GameState::CharacterCreation:
+                if (!CreatePlayer(player)) {
+                    cout << "Попробуйте создать заново\n\n";
+                } else { 
+                    state = GameState::MainMenu;
                 }
                 break;
              case GameState::Story:

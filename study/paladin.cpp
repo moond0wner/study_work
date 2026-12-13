@@ -31,3 +31,17 @@ void Paladin::GetInfo()
     cout << "Сила: " << strength << endl;
     cout << "Интеллект: " << intellect << endl;
 }
+
+void Paladin::Save(std::ostream& out) const
+{
+    NPC::Save(out);
+    SaveWarrior(out);
+    SaveWizard(out);
+}
+
+bool Paladin::Load(std::istream& in)
+{
+    return NPC::Load(in)
+        && LoadWarrior(in)
+        && LoadWizard(in);
+}

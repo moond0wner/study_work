@@ -1,5 +1,8 @@
 #include "NPC.h"
 #include <iostream>
+#include <istream>
+#include <ostream>
+#include <iomanip>
 
 using namespace std;
 
@@ -45,9 +48,58 @@ void NPC::Recalculate()
     armor += (1 + lvl * 0.1);
 }
 
-void TakeDamage(NPC* npc, unsigned int damage)
+void TakeDamage(NPC *npc, unsigned int damage)
 {
     npc->SetHealth(npc->GetHealth() - damage);
     cout << npc->name << " получил урон " << damage << endl;
     cout << "Оставшееся здоровье =" << npc->GetHealth() << endl;
+}
+
+void NPC::Save(ostream& out) const 
+{
+    out << quoted(name) << "\n";
+    out << lvl << "\n";
+    out << health << "\n";
+    out << damage << "\n";
+    out << armor << "\n";
+    out << isEnemy << "\n";
+}
+
+bool NPC::Load(istream& in)
+{
+    return static_cast<bool>(
+        in >> quoted(name) >> lvl >> health 
+            >> damage >> armor >> isEnemy
+    );
+}
+
+
+bool NPC::operator==(const NPC &other) const
+{
+    return this->lvl == other.lvl;
+}
+
+bool NPC::operator!=(const NPC &other) const
+{
+    return !(*this == other);
+}
+
+bool NPC::operator<(const NPC &other) const
+{
+    return this->lvl < other.lvl;
+}
+
+bool NPC::operator>(const NPC &other) const
+{
+    return other < *this;
+}
+
+bool NPC::operator<=(const NPC &other) const
+{
+    return !(other < *this);
+}
+
+bool NPC::operator>=(const NPC &other) const
+{
+    return !(*this < other);
 }

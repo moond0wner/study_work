@@ -1,6 +1,8 @@
 #pragma once
 
 #include <string>
+#include <iosfwd>
+#include "type_character.h"
 
 class NPC
 {
@@ -27,6 +29,21 @@ public:
     void Recalculate();
 
     friend void TakeDamage(NPC* npc, unsigned int damage);
+
+    bool operator==(const NPC &other) const;
+    bool operator!=(const NPC &other) const;
+    bool operator<(const NPC &other) const;
+    bool operator>(const NPC &other) const;
+    bool operator<=(const NPC &other) const;
+    bool operator>=(const NPC &other) const;
+
+    virtual void Save(std::ostream& out) const;
+    virtual bool Load(std::istream& in);
+
+    virtual TypeCharacter Class() const
+    {
+        return TypeCharacter::none;
+    }
 };
 
-void TakeDamage(NPC* npc, unsigned int damage);
+void TakeDamage(NPC *npc, unsigned int damage);

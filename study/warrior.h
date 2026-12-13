@@ -10,6 +10,8 @@ class Warrior : virtual public NPC
 protected:
     short strength{21};
     std::vector<Weapon> weapons;
+    void SaveWarrior(std::ostream& out) const;
+    bool LoadWarrior(std::istream& in);
 
 public:
     Warrior();
@@ -20,4 +22,12 @@ public:
     void GetInfo() override;
     Weapon& GetWeapon();
     void Recalculate();
+    void SortWeapons();
+    void BestWeapon();
+    void Save(std::ostream& out) const override;
+    bool Load(std::istream& in) override;
+    TypeCharacter Class() const override
+    {
+     return TypeCharacter::warrior;
+    }
 };
