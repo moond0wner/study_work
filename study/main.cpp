@@ -6,7 +6,6 @@
 #include "weapon_qualitiy.h"
 #include "game_state.h"
 #include "character_factory.h"
-#include "paladin.h"
 
 #include <SFML/Graphics.hpp>
 #include <imgui.h>
